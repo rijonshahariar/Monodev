@@ -428,6 +428,17 @@ export const getProjectPreview = async (req: Request, res: Response) => {
 // Get published projects
 export const getPublishedProjects = async (req: Request, res: Response) => {
     try {
+        const page = Number(req.query.page ?? 1);
+        if (!Number.isSafeInteger(page) || page < 1) {
+            return res.status(400).json({ message: "Invalid page number" });
+        }
+
+        const pageSize = 5;
+        const skip = (page - 1) * pageSize;
+        if (!Number.isSafeInteger(skip)) {
+            return res.status(400).json({ message: "Invalid page number" });
+        }
+
         const projects = await prisma.websiteProject.findMany({
             where: {
                 isPublished: true,
@@ -435,13 +446,17 @@ export const getPublishedProjects = async (req: Request, res: Response) => {
             include: {
                 user: true,
             },
+            orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+            skip,
+            take: pageSize + 1,
         });
+        const hasMore = projects.length > pageSize;
 
         res.set(
             "Cache-Control",
             "public, max-age=60, stale-while-revalidate=300"
         );
-        res.json({ projects });
+        res.json({ projects: projects.slice(0, pageSize), hasMore });
     } catch (error: any) {
         console.error(
             "Error in getPublishedProjects controller",

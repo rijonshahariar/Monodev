@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { Loader2Icon } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { ChevronsDown } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
@@ -13,37 +13,101 @@ import {
 const COMMUNITY_CACHE_KEY = "community:projects";
 const COMMUNITY_CACHE_TTL_MS = 60 * 1000;
 
+type PublishedProjectsPage = {
+    projects: Project[];
+    hasMore: boolean;
+};
+
+const getErrorMessage = (error: unknown) => {
+    if (typeof error === "object" && error !== null && "response" in error) {
+        const response = error.response;
+        if (
+            typeof response === "object" &&
+            response !== null &&
+            "data" in response
+        ) {
+            const data = response.data;
+            if (
+                typeof data === "object" &&
+                data !== null &&
+                "message" in data &&
+                typeof data.message === "string"
+            ) {
+                return data.message;
+            }
+        }
+    }
+
+    return error instanceof Error ? error.message : "Something went wrong";
+};
+
 const Community = () => {
-    const cachedProjects = getCachedData<Project[]>(COMMUNITY_CACHE_KEY);
-    const [loading, setLoading] = useState(!cachedProjects);
-    const [projects, setProjects] = useState<Project[]>(cachedProjects ?? []);
+    const firstPageCacheKey = `${COMMUNITY_CACHE_KEY}:page:1`;
+    const cachedFirstPage =
+        getCachedData<PublishedProjectsPage>(firstPageCacheKey);
+    const [loading, setLoading] = useState(!cachedFirstPage);
+    const [loadingMore, setLoadingMore] = useState(false);
+    const [projects, setProjects] = useState<Project[]>(
+        cachedFirstPage?.projects ?? []
+    );
+    const [hasMore, setHasMore] = useState(cachedFirstPage?.hasMore ?? true);
+    const [nextPage, setNextPage] = useState(2);
     const navigate = useNavigate();
 
-    const fetchProjects = async () => {
+    const fetchProjects = useCallback(async () => {
         try {
             const data = await fetchCachedData(
-                COMMUNITY_CACHE_KEY,
+                firstPageCacheKey,
                 async () => {
-                    const response = await api.get(`/api/project/published`);
-                    return response.data.projects as Project[];
+                    const response = await api.get(
+                        `/api/project/published?page=1`
+                    );
+                    return response.data as PublishedProjectsPage;
                 },
                 COMMUNITY_CACHE_TTL_MS
             );
-            setProjects(data);
+            setProjects(data.projects);
+            setHasMore(data.hasMore);
             setLoading(false);
-        } catch (error: any) {
-            toast.error(
-                error?.response?.data?.message ||
-                    error.message ||
-                    "Something went wrong"
-            );
+        } catch (error: unknown) {
+            toast.error(getErrorMessage(error));
             console.error(error);
             setLoading(false);
         }
-    };
+    }, [firstPageCacheKey]);
     useEffect(() => {
         fetchProjects();
-    }, []);
+    }, [fetchProjects]);
+
+    const loadMoreProjects = async () => {
+        if (loadingMore || !hasMore) return;
+
+        setLoadingMore(true);
+        try {
+            const page = nextPage;
+            const data = await fetchCachedData(
+                `${COMMUNITY_CACHE_KEY}:page:${page}`,
+                async () => {
+                    const response = await api.get(
+                        `/api/project/published?page=${page}`
+                    );
+                    return response.data as PublishedProjectsPage;
+                },
+                COMMUNITY_CACHE_TTL_MS
+            );
+            setProjects((currentProjects) => [
+                ...currentProjects,
+                ...data.projects,
+            ]);
+            setHasMore(data.hasMore);
+            setNextPage(page + 1);
+        } catch (error: unknown) {
+            toast.error(getErrorMessage(error));
+            console.error(error);
+        } finally {
+            setLoadingMore(false);
+        }
+    };
 
     const formatDaysAgo = (dateString: string) => {
         const created = new Date(dateString).getTime();
@@ -57,18 +121,38 @@ const Community = () => {
     return (
         <>
             <div className="px-4 md:px-16 lg:px-24 xl:px-32">
-                {loading ? (
-                    <div className="flex items-center justify-center h-[80vh]">
-                        <Loader2Icon className="size-15 animate-spin text-emerald-700" />
-                    </div>
-                ) : projects.length > 0 ? (
-                    <div className="py-10 min-h-[80vh]">
-                        <div className="flex items-center justify-between mb-12">
+                <div className="flex items-center justify-between pt-10 mb-6">
                             <h1 className="text-[40px] leading-[48px] md:text-6xl md:leading-[70px] mt-4 font-semibold max-w-3xl">
                                 Published Projects from the <span className="text-emerald-500">Community</span>
                             </h1>
 
                         </div>
+                {loading ? (
+                    <div className="py-10 min-h-[80vh]" aria-label="Loading published projects" aria-busy="true">
+
+                        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+                            {Array.from({ length: 5 }).map((_, index) => (
+                                <div
+                                    key={index}
+                                    className="mx-auto w-full overflow-hidden rounded-2xl border border-gray-700/80 bg-gray-900/70 shadow-[0_10px_30px_rgba(0,0,0,0.2)]"
+                                >
+                                    <div className="relative h-[310px] w-full animate-pulse bg-gradient-to-br from-gray-900 via-gray-800 to-gray-950">
+                                        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
+
+                                        <div className="absolute inset-x-0 bottom-0 p-3">
+                                            <div className="mb-3 h-4 w-3/4 rounded bg-gray-500/50" />
+                                            <div className="flex items-center justify-between gap-2">
+                                                <div className="h-7 w-7 rounded-full bg-gray-500/50" />
+                                                <div className="h-3 w-20 rounded bg-gray-500/50" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                ) : projects.length > 0 ? (
+                    <div className="py-10 min-h-[80vh]">
 
                         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
                             {projects.map((project: Project) => (
@@ -116,6 +200,19 @@ const Community = () => {
                                 </Link>
                             ))}
                         </div>
+                        {hasMore && (
+                            <div className="mt-8 flex justify-center">
+                                <button
+                                    type="button"
+                                    onClick={loadMoreProjects}
+                                    disabled={loadingMore}
+                                    className="rounded-md bg-emerald-500 px-6 py-2.5 font-medium text-white transition-all hover:bg-emerald-600 active:scale-95 disabled:cursor-wait disabled:opacity-70"
+                                >
+                                    {loadingMore ? "Loading..." : "Load More"}{" "}
+                                    <ChevronsDown className="ml-2 inline-block h-4 w-4" />
+                                </button>
+                            </div>
+                        )}
                     </div>
                 ) : (
                     <div className="flex flex-col items-center justify-center h-[80vh]">
