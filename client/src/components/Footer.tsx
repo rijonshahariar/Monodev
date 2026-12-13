@@ -135,12 +135,16 @@ const Footer = () => {
 
             </div>
 
-            <div className="mt-8 border-t border-border/40 pt-4 md:pt-8 md:flex md:items-center md:justify-between w-full">
-                <p className="text-sm text-muted-foreground mt-8 md:mt-0">
-                    &copy; {new Date().getFullYear()} Monodev AI INC. All rights reserved.
-                </p>
+            <div className="mt-8 border-t border-border/40 pt-4 md:pt-8 w-full">
+                <div className="flex flex-wrap sm:flex-row items-center justify-between gap-y-4 gap-x-2 relative z-10">
+                    <p className='text-sm text-white/60'>© 2026 Monodev - AI Website Builder. All rights reserved.</p>
+                    <div className="flex items-center gap-6 text-right">
+                        <a href='/terms' className='text-sm text-white/60 hover:text-white transition-colors'>Terms & Conditions</a>
+                        <div className='w-px h-4 bg-white/20'></div>
+                        <a href='/privacy' className='text-sm text-white/60 hover:text-white transition-colors'>Privacy Policy</a>
+                    </div>
+                </div>
             </div>
-
         </footer>
     )
 }

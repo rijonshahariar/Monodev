@@ -37,41 +37,41 @@ const FAQ = () => {
     const columns = [faqs.slice(0, mid), faqs.slice(mid)]
 
     return (
-            <section className='bg-transparent w-full flex flex-col items-center justify-center py-20 px-4'>
-                <div className='w-full max-w-5xl'>
-                    <div className='mb-12'>
-                        <h2 className='text-6xl font-medium text-neutral-50 text-center'>FAQ&apos;s</h2>
-                        <p className='text-zinc-400 max-w-[540px] text-lg text-center mx-auto mt-5'>Find answers to the most frequently asked questions about our platform, features, pricing and how we help businesses grow faster.</p>
-                    </div>
-
-                    <input id="faq-none" name="faq-accordion" type="radio" className="hidden" defaultChecked />
-
-                    <div className='grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-y-0'>
-                        {columns.map((column, columnIndex) => (
-                            <div key={columnIndex} className='space-y-4'>
-                                {column.map((faq) => (
-                                    <details key={faq.question} name="faq-accordion" className='group rounded-lg border border-neutral-800 bg-neutral-950 transition-all duration-300 hover:bg-neutral-900'>
-                                        <summary className='flex cursor-pointer list-none items-center justify-between gap-4 p-3.5 [&::-webkit-details-marker]:hidden'>
-                                            <span className='text-lg font-medium text-neutral-100'>{faq.question}</span>
-                                            <div className='shrink-0 rounded p-1 text-neutral-100 transition-colors hover:bg-neutral-800'>
-                                                <svg className='block group-open:hidden' xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14" /><path d="M12 5v14" /></svg>
-                                                <svg className='hidden group-open:block' xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14" /></svg>
-                                            </div>
-                                        </summary>
-                                        <div className='grid grid-rows-[0fr] opacity-0 transition-all duration-300 ease-in-out group-open:grid-rows-[1fr] group-open:opacity-100'>
-                                            <div className='overflow-hidden'>
-                                                <p className='px-3.5 pb-3.5 text-lg leading-relaxed text-neutral-300'>
-                                                    {faq.answer}
-                                                </p>
-                                            </div>
-                                        </div>
-                                    </details>
-                                ))}
-                            </div>
-                        ))}
-                    </div>
+        <section className='bg-transparent w-full flex flex-col items-center justify-center py-20 px-4'>
+            <div className='w-full max-w-5xl'>
+                <div className='mb-12'>
+                    <h2 className='text-6xl font-medium text-neutral-50 text-center'>FAQ&apos;s</h2>
+                    <p className='text-zinc-400 max-w-[540px] text-lg text-center mx-auto mt-5'>Find answers to the most frequently asked questions about our platform, features, pricing and how we help businesses grow faster.</p>
                 </div>
-            </section>
+
+                <input id="faq-none" name="faq-accordion" type="radio" className="hidden" defaultChecked />
+
+                <div className='grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-y-0'>
+                    {columns.map((column, columnIndex) => (
+                        <div key={columnIndex} className='space-y-4'>
+                            {column.map((faq) => (
+                                <details key={faq.question} name="faq-accordion" className='group rounded-lg border border-neutral-800 bg-neutral-950 transition-all duration-300 hover:bg-neutral-900'>
+                                    <summary className='flex cursor-pointer list-none items-center justify-between gap-4 p-3.5 [&::-webkit-details-marker]:hidden'>
+                                        <span className='text-lg font-medium text-neutral-100'>{faq.question}</span>
+                                        <div className='shrink-0 rounded p-1 text-neutral-100 transition-colors hover:bg-neutral-800'>
+                                            <svg className='block group-open:hidden' xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14" /><path d="M12 5v14" /></svg>
+                                            <svg className='hidden group-open:block' xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14" /></svg>
+                                        </div>
+                                    </summary>
+                                    <div className='grid grid-rows-[0fr] opacity-0 transition-all duration-300 ease-in-out group-open:grid-rows-[1fr] group-open:opacity-100'>
+                                        <div className='overflow-hidden'>
+                                            <p className='px-3.5 pb-3.5 text-lg leading-relaxed text-neutral-300'>
+                                                {faq.answer}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </details>
+                            ))}
+                        </div>
+                    ))}
+                </div>
+            </div>
+        </section>
     )
 }
 

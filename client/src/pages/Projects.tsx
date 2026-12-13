@@ -311,7 +311,7 @@ const Projects = () => {
                                 className="bg-linear-to-br from-emerald-900 to-emerald-600 hover:from-emerald-600 hover:to-emerald-500 text-white px-3.5 py-1 flex items-center gap-2 rounded sm:rounded-sm transition-colors"
                             >
                                 <CopyIcon size={16} />
-                                Copy link
+                                Copy
                             </button>
                     )}
                 </div>
